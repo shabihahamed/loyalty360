@@ -20,7 +20,7 @@ async function authenticate(req, res, next) {
 
   if (user.role !== 'admin') {
     const business = await Business.findOne({ businessId: user.businessId })
-      .select('businessId name isActive plan')
+      .select('businessId name isActive plan loyaltyRules')
       .lean();
     if (!business || !business.isActive) throw new HttpError(403, 'This business is deactivated');
     req.business = business;

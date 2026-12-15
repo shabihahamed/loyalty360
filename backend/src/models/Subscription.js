@@ -8,6 +8,8 @@ const subscriptionSchema = new mongoose.Schema(
     status: { type: String, default: 'incomplete' },
     polarCustomerId: { type: String },
     polarSubscriptionId: { type: String },
+    productId: { type: String },
+    polarModifiedAt: { type: Date }, // used to ignore webhook events that arrive out of order
     currentPeriodEnd: { type: Date },
     cancelAtPeriodEnd: { type: Boolean, default: false },
   },

@@ -5,12 +5,25 @@ const morgan = require('morgan');
 const mongoose = require('mongoose');
 
 const authRoutes = require('./routes/auth');
+const staffRoutes = require('./routes/staff');
+const customerRoutes = require('./routes/customers');
+const purchaseRoutes = require('./routes/purchases');
+const rewardRoutes = require('./routes/rewards');
+const redemptionRoutes = require('./routes/redemptions');
+const transactionRoutes = require('./routes/transactions');
+const portalRoutes = require('./routes/portal');
+const billingRoutes = require('./routes/billing');
+const webhookRoutes = require('./routes/webhooks');
 
 const app = express();
 
 app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
 app.use(morgan('dev'));
+
+// Webhooks need the raw request body, so they are mounted BEFORE express.json()
+app.use('/api/webhooks', webhookRoutes);
+
 app.use(express.json());
 
 app.get('/api/health', (req, res) => {
@@ -22,6 +35,14 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/staff', staffRoutes);
+app.use('/api/customers', customerRoutes);
+app.use('/api/purchases', purchaseRoutes);
+app.use('/api/rewards', rewardRoutes);
+app.use('/api/redemptions', redemptionRoutes);
+app.use('/api/transactions', transactionRoutes);
+app.use('/api/portal', portalRoutes);
+app.use('/api/billing', billingRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
