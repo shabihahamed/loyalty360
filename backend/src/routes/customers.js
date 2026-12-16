@@ -10,6 +10,7 @@ const {
 } = require('../validators/customers');
 const { tenantQuery } = require('../utils/tenant');
 const { parsePagination, queryString, escapeRegex } = require('../utils/pagination');
+const { messages, notifyCustomer, summarize } = require('../services/notifications');
 const HttpError = require('../utils/httpError');
 
 const router = express.Router();
@@ -37,7 +38,15 @@ router.post('/', validate(createCustomerSchema), async (req, res) => {
 
   try {
     const account = await LoyaltyAccount.create({ businessId: req.tenantId, customerId: customer._id });
-    res.status(201).json({ customer, account });
+    const notification = optedIn
+      ? await notifyCustomer({
+          business: req.business,
+          customer: customer.toObject(),
+          type: 'welcome',
+          body: messages.welcome(req.business, customer),
+        })
+      : null;
+    res.status(201).json({ customer, account, notification: summarize(notification) });
   } catch (err) {
     await Customer.deleteOne(tenantQuery(req, { _id: customer._id }));
     throw err;

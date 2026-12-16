@@ -13,6 +13,9 @@ const redemptionRoutes = require('./routes/redemptions');
 const transactionRoutes = require('./routes/transactions');
 const portalRoutes = require('./routes/portal');
 const billingRoutes = require('./routes/billing');
+const notificationRoutes = require('./routes/notifications');
+const adminRoutes = require('./routes/admin');
+const analyticsRoutes = require('./routes/analytics');
 const webhookRoutes = require('./routes/webhooks');
 
 const app = express();
@@ -43,6 +46,9 @@ app.use('/api/redemptions', redemptionRoutes);
 app.use('/api/transactions', transactionRoutes);
 app.use('/api/portal', portalRoutes);
 app.use('/api/billing', billingRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/analytics', analyticsRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });

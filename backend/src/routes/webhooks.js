@@ -1,7 +1,9 @@
 const express = require('express');
+const crypto = require('crypto');
 const { webhooks } = require('@polar-sh/sdk/2026-10');
 const { WebhookEvent } = require('../models');
 const { handlePolarEvent } = require('../services/billing');
+const { applyDeliveryStatus } = require('../services/notifications');
 
 const router = express.Router();
 
@@ -60,6 +62,59 @@ router.post('/polar', express.raw({ type: 'application/json' }), async (req, res
     console.error('Polar webhook processing failed:', err);
     await WebhookEvent.updateOne({ _id: record._id }, { $set: { error: err.message } });
     res.status(500).json({ message: 'Processing failed, please retry' });
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// WhatsApp (Meta) delivery receipts
+// ---------------------------------------------------------------------------------------------
+const sameText = (a, b) => {
+  const x = Buffer.from(String(a));
+  const y = Buffer.from(String(b));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+};
+
+// Meta signs the RAW body with the app secret: header "X-Hub-Signature-256: sha256=<hex>"
+function validSignature(rawBody, header, appSecret) {
+  if (!header || !header.startsWith('sha256=')) return false;
+  const expected = crypto.createHmac('sha256', appSecret).update(rawBody).digest('hex');
+  return sameText(header.slice('sha256='.length), expected);
+}
+
+// One-time handshake when you save the callback URL in the Meta dashboard
+router.get('/whatsapp', (req, res) => {
+  const verifyToken = process.env.WHATSAPP_VERIFY_TOKEN;
+  const { 'hub.mode': mode, 'hub.verify_token': token, 'hub.challenge': challenge } = req.query;
+  if (verifyToken && mode === 'subscribe' && typeof token === 'string' && sameText(token, verifyToken)) {
+    return res.status(200).type('text/plain').send(String(challenge));
+  }
+  res.status(403).end();
+});
+
+router.post('/whatsapp', express.raw({ type: 'application/json' }), async (req, res) => {
+  const appSecret = process.env.WHATSAPP_APP_SECRET;
+  if (!appSecret) return res.status(503).json({ message: 'WHATSAPP_APP_SECRET is not set in backend/.env' });
+  if (!Buffer.isBuffer(req.body) || !validSignature(req.body, req.header('x-hub-signature-256'), appSecret)) {
+    return res.status(403).end();
+  }
+
+  let payload;
+  try {
+    payload = JSON.parse(req.body.toString('utf8'));
+  } catch {
+    return res.status(400).end();
+  }
+
+  // Meta also sends incoming customer messages here; we only use delivery statuses.
+  const statuses = (payload.entry || []).flatMap((e) =>
+    (e.changes || []).flatMap((c) => c.value?.statuses || [])
+  );
+  try {
+    for (const status of statuses) await applyDeliveryStatus(status);
+    res.status(200).end();
+  } catch (err) {
+    console.error('WhatsApp webhook processing failed:', err);
+    res.status(500).end(); // Meta will retry
   }
 });
 
