@@ -6,7 +6,7 @@ export const useAuth = () => useContext(AuthContext);
 
 // Where each role lands after logging in
 export const homePath = (role) =>
-  ({ admin: '/admin', owner: '/pos', cashier: '/pos', customer: '/portal' })[role] || '/login';
+  ({ admin: '/admin', owner: '/dashboard', cashier: '/pos', customer: '/portal' })[role] || '/login';
 
 export function AuthProvider({ children }) {
   const [state, setState] = useState({ user: null, business: null, loading: !!tokenStore.get() });

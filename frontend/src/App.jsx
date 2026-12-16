@@ -6,7 +6,15 @@ import Login from './pages/auth/Login.jsx';
 import Register from './pages/auth/Register.jsx';
 import Pos from './pages/pos/Pos.jsx';
 import Customers from './pages/pos/Customers.jsx';
-import ComingSoon from './pages/ComingSoon.jsx';
+import Dashboard from './pages/owner/Dashboard.jsx';
+import Rewards from './pages/owner/Rewards.jsx';
+import Staff from './pages/owner/Staff.jsx';
+import Messages from './pages/owner/Messages.jsx';
+import Billing from './pages/owner/Billing.jsx';
+import AdminOverview from './pages/admin/AdminOverview.jsx';
+import AdminBusinesses from './pages/admin/AdminBusinesses.jsx';
+import AdminSubscriptions from './pages/admin/AdminSubscriptions.jsx';
+import Portal from './pages/portal/Portal.jsx';
 
 // Shows the layout only to logged-in users; everyone else is sent to /login
 function RequireAuth() {
@@ -29,16 +37,26 @@ function Home() {
   return <Navigate to={user ? homePath(user.role) : '/login'} replace />;
 }
 
+const OWNER = ['owner'];
+const STAFF = ['owner', 'cashier'];
+
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route element={<RequireAuth />}>
-        <Route path="/pos" element={<Role allow={['owner', 'cashier']}><Pos /></Role>} />
-        <Route path="/customers" element={<Role allow={['owner', 'cashier']}><Customers /></Role>} />
-        <Route path="/admin" element={<Role allow={['admin']}><ComingSoon title="Platform overview" /></Role>} />
-        <Route path="/portal" element={<Role allow={['customer']}><ComingSoon title="My points" /></Role>} />
+        <Route path="/dashboard" element={<Role allow={OWNER}><Dashboard /></Role>} />
+        <Route path="/pos" element={<Role allow={STAFF}><Pos /></Role>} />
+        <Route path="/customers" element={<Role allow={STAFF}><Customers /></Role>} />
+        <Route path="/rewards" element={<Role allow={OWNER}><Rewards /></Role>} />
+        <Route path="/messages" element={<Role allow={OWNER}><Messages /></Role>} />
+        <Route path="/staff" element={<Role allow={OWNER}><Staff /></Role>} />
+        <Route path="/billing" element={<Role allow={OWNER}><Billing /></Role>} />
+        <Route path="/admin" element={<Role allow={['admin']}><AdminOverview /></Role>} />
+        <Route path="/admin/businesses" element={<Role allow={['admin']}><AdminBusinesses /></Role>} />
+        <Route path="/admin/subscriptions" element={<Role allow={['admin']}><AdminSubscriptions /></Role>} />
+        <Route path="/portal" element={<Role allow={['customer']}><Portal /></Role>} />
       </Route>
       <Route path="*" element={<Home />} />
     </Routes>

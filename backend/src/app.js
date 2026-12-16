@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const mongoose = require('mongoose');
 
+const HttpError = require('./utils/httpError');
 const authRoutes = require('./routes/auth');
 const staffRoutes = require('./routes/staff');
 const customerRoutes = require('./routes/customers');
@@ -67,7 +68,10 @@ app.use((err, req, res, next) => {
 
   const status = err.status || 500;
   if (status >= 500) console.error(err);
-  res.status(status).json({ message: status >= 500 ? 'Server error' : err.message });
+  // Errors we raise on purpose (HttpError) keep their message, even for 5xx such as "billing is not
+  // configured". Unexpected crashes stay generic so internals are never leaked.
+  const expose = err instanceof HttpError || status < 500;
+  res.status(status).json({ message: expose ? err.message : 'Server error' });
 });
 
 module.exports = app;

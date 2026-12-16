@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Plus, Search } from 'lucide-react';
 import { api, dateOnly, num } from '../../api.js';
+import { useAuth } from '../../auth.jsx';
 import { useDebounced } from '../../hooks.js';
 import { useToast } from '../../components/Toast.jsx';
 import NewCustomerModal from '../../components/NewCustomerModal.jsx';
 import TransactionsTable from '../../components/TransactionsTable.jsx';
-import { Badge, Button, Card, Empty, ErrorBox, Field, Modal, PageHeader, Spinner } from '../../components/ui.jsx';
+import { Badge, Button, Card, Empty, ErrorBox, Field, Modal, NotificationNote, PageHeader, Spinner } from '../../components/ui.jsx';
 
 const LIMIT = 10;
 
@@ -78,6 +79,8 @@ export default function Customers() {
 
 function CustomerDetail({ id, onClose, onChanged }) {
   const toast = useToast();
+  const { user } = useAuth();
+  const [opened, setOpened] = useState(null);
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -101,6 +104,21 @@ function CustomerDetail({ id, onClose, onChanged }) {
       toast.success('Message consent updated');
       await load();
       onChanged();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // WhatsApp only allows free text after the customer has written to the business,
+  // so this sends the approved "hello_world" template to start that conversation.
+  const openConversation = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      const res = await api.post('/notifications/open-conversation', { customerId: id });
+      setOpened(res.notification);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -143,6 +161,12 @@ function CustomerDetail({ id, onClose, onChanged }) {
             <span>WhatsApp messages: {detail.customer.consent?.optedIn ? <Badge tone="green">Opted in</Badge> : <Badge tone="gray">No consent</Badge>}</span>
             <Button variant="ghost" className="btn-small" busy={busy} onClick={toggleConsent}>{detail.customer.consent?.optedIn ? 'Withdraw consent' : 'Record consent'}</Button>
           </div>
+          {user.role === 'owner' && (
+            <div style={{ marginBottom: 16 }}>
+              <Button variant="ghost" className="btn-small" busy={busy} onClick={openConversation}>Start WhatsApp conversation</Button>
+              <NotificationNote notification={opened} />
+            </div>
+          )}
           <h4 style={{ margin: '0 0 8px' }}>Recent activity</h4>
           <TransactionsTable transactions={detail.recentTransactions} />
           <div className="spacer" />

@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { Gift, Gauge, LayoutDashboard, LogOut, MessageSquare, ScanLine, ShieldCheck, Star, Users, UserCog, CreditCard, Building2, Receipt } from 'lucide-react';
+import { Gift, Gauge, LayoutDashboard, LogOut, MessageSquare, ScanLine, Star, Users, UserCog, CreditCard, Building2, Receipt } from 'lucide-react';
 import { useAuth } from '../auth.jsx';
 import { Badge } from './ui.jsx';
 
@@ -11,8 +11,13 @@ const NAV = {
     { to: '/admin/subscriptions', label: 'Subscriptions', icon: Receipt },
   ],
   owner: [
+    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/pos', label: 'Cashier POS', icon: ScanLine },
     { to: '/customers', label: 'Customers', icon: Users },
+    { to: '/rewards', label: 'Rewards', icon: Gift },
+    { to: '/messages', label: 'Messages', icon: MessageSquare },
+    { to: '/staff', label: 'Staff', icon: UserCog },
+    { to: '/billing', label: 'Billing', icon: CreditCard },
   ],
   cashier: [
     { to: '/pos', label: 'Cashier POS', icon: ScanLine },
@@ -20,8 +25,6 @@ const NAV = {
   ],
   customer: [{ to: '/portal', label: 'My Points', icon: Star }],
 };
-// icons kept for the pages added in the next part
-export const _icons = { Gift, LayoutDashboard, MessageSquare, ShieldCheck, UserCog, CreditCard };
 
 export default function Layout() {
   const { user, business, logout } = useAuth();
@@ -50,7 +53,7 @@ export default function Layout() {
           <div className="me-name">{business?.name || 'Platform Admin'}</div>
           <div className="me-row">
             <Badge tone="blue">{user.role}</Badge>
-            {business && <Badge tone={business.plan === 'pro' ? 'green' : 'gray'}>{business.plan} plan</Badge>}
+            {business && user.role !== 'customer' && <Badge tone={business.plan === 'pro' ? 'green' : 'gray'}>{business.plan} plan</Badge>}
           </div>
           <button className="btn btn-ghost btn-small" onClick={logout}>
             <LogOut size={15} /> Log out

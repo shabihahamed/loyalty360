@@ -93,3 +93,15 @@ export function NotificationNote({ notification }) {
   if (provider === 'console') return <span className="note note-muted">Message logged only (messaging provider is "console")</span>;
   return <span className="note note-ok">WhatsApp message {status}</span>;
 }
+
+const STATUS_TONE = { sent: 'blue', delivered: 'green', read: 'green', failed: 'red', skipped: 'gray', queued: 'yellow', active: 'green', trialing: 'green', canceled: 'red', incomplete: 'yellow', past_due: 'red' };
+export const StatusBadge = ({ status }) => <Badge tone={STATUS_TONE[status] || 'gray'}>{status}</Badge>;
+
+export const Progress = ({ value, max }) => {
+  const pct = Math.max(0, Math.min(100, max ? (value / max) * 100 : 0));
+  return (
+    <div className="progress" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+      <div className="progress-bar" style={{ width: `${pct}%` }} />
+    </div>
+  );
+};

@@ -60,3 +60,5 @@ export const num = (n) => Number(n || 0).toLocaleString('en-US');
 export const dateTime = (d) =>
   d ? new Date(d).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-';
 export const dateOnly = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-');
+export const usd = (minorUnits, currency = 'usd') =>
+  `${String(currency).toUpperCase()} ${(Number(minorUnits || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

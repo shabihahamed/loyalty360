@@ -16,7 +16,12 @@ router.get('/me', async (req, res) => {
     Customer.findOne(tenantQuery(req, { _id: req.user.customerId })).lean(),
     LoyaltyAccount.findOne(tenantQuery(req, own)).lean(),
     Transaction.find(tenantQuery(req, own)).sort({ createdAt: -1 }).limit(20).lean(),
-    Reward.find(tenantQuery(req, { isActive: true })).sort({ pointsCost: 1 }).lean(),
+    Reward.find(
+  tenantQuery(req, {
+    isActive: true,
+    $or: [{ stock: null }, { stock: { $gt: 0 } }],
+  })
+).sort({ pointsCost: 1 }).lean(),
   ]);
   if (!customer) throw new HttpError(404, 'Customer profile not found');
 
